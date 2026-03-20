@@ -157,6 +157,17 @@ class AtmosphereCorrector(CorrectorABC):
         else:
             self._dry_air_precision = torch.float64
 
+        # self._config.total_energy_budget_correction = True
+        print('cheese')
+        print(self._config.force_positive_names)
+        print('cheese 2')        
+        print(self._config.total_energy_budget_correction)        
+        print('cheese 3')        
+        print(self._config.conserve_dry_air)
+        print(self._config.zero_global_mean_moisture_advection)
+        print(self._config.moisture_budget_correction)
+
+        # raise NotImplementedError('Panic')
     def __call__(
         self,
         input_data: TensorMapping,
@@ -289,6 +300,16 @@ def _force_conserve_dry_air(
         1 - (bk_diff * wat).sum(-1)
     )
     gen.set_surface_pressure(new_pressure.to(dtype=input.surface_pressure.dtype))
+
+    # apply same temperature correction to all vertical layers
+    n_levels = gen.air_temperature.shape[-1]
+    temperature_correction = 0.0
+    for k in [0]:#range(n_levels):
+        name = f"air_temperature_{k}"
+        gen.data[name] = gen.data[name] + temperature_correction
+        # gen_data['air_temperature_1'] = gen.data['air_temperature_1'] + 10.0
+    print('look - I did a thing')
+
     return gen.data
 
 
@@ -468,6 +489,9 @@ def _force_conserve_total_energy(
         gen.data[name] = gen.data[name] + torch.nan_to_num(
             temperature_correction, nan=0.0
         )
+
+    gen_data['air_temperature_1'] = gen.data['air_temperature_1'] + 10.0
+    print('look - I did a thing')
 
     # filter required here because we merged forcing data into gen above
     return {k: v for k, v in gen.data.items() if k in gen_data}

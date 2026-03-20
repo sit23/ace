@@ -300,7 +300,11 @@ def run_inference_from_config(config: InferenceConfig):
         )
         stepper = config.load_stepper()
         stepper.set_eval()
-        logging.info("Initializing forcing data loader")
+        logging.info("Initializing forcing data loader - ST was here")
+        data_requirements.names.append('air_temperature_0') #adding air temperature 0 to list of variables we need from input file. 
+        # Just adding this name does nothing to evolution of the model. 
+        # import pdb
+        # pdb.set_trace()
         data = get_forcing_data(
             config=config.forcing_loader,
             total_forward_steps=config.n_forward_steps,
